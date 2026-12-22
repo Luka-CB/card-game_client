@@ -119,24 +119,25 @@ const PlayedCards: React.FC<PlayedCardsProps> = ({
     }
   }, [winnerIndex, playedCards, controls, setRoundWinnerId]);
 
-  useEffect(() => {
-    if (playedCards.length > 0) {
-      const lastPlayedCard = playedCards[playedCards.length - 1];
+  // Room updates can replace the array without adding a new move.
+  const lastMove = playedCards[playedCards.length - 1];
+  const moveKey = lastMove
+    ? JSON.stringify([playedCards.length, lastMove.playerId, lastMove.card.id])
+    : null;
+  const card = lastMove?.card;
+  const sound =
+    card?.joker && card.type
+      ? card.type === "pass"
+        ? "slideUnder"
+        : "playJoker"
+      : "playCard";
+  const lastSoundedMove = useRef<string | null>(null);
 
-      // Small delay to let React render the card visually first
-      setTimeout(() => {
-        if (lastPlayedCard.card.joker && lastPlayedCard.card.type) {
-          if (lastPlayedCard.card.type === "pass") {
-            soundManager.play("slideUnder");
-          } else {
-            soundManager.play("playJoker");
-          }
-        } else {
-          soundManager.play("playCard");
-        }
-      }, 50);
-    }
-  }, [playedCards]);
+  useEffect(() => {
+    if (lastSoundedMove.current === moveKey) return;
+    lastSoundedMove.current = moveKey;
+    if (moveKey !== null) soundManager.play(sound);
+  }, [moveKey, sound]);
 
   const cardsForRender = cardsToAnimate || playedCards;
 
