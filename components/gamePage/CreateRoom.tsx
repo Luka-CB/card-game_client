@@ -114,7 +114,7 @@ const CreateRoom = () => {
   const handleCloseModal = () => setToggleCreateRoom(false, null);
 
   const socket = useSocket();
-  const { user, usersOnline } = useUserStore();
+  const { user } = useUserStore();
   const { jCoins, toggleGetMoreModal, fetchJCoins } = useJCoinsStore();
   const { stats, fetchStats } = useUserStatsStore();
 
@@ -267,6 +267,26 @@ const CreateRoom = () => {
       resetModal();
     }
   };
+
+  useEffect(() => {
+    if (!toggleCreateRoomModal.toggle) return;
+
+    setCurrentStatus(toggleCreateRoomModal.visibility);
+
+    const initialType =
+      toggleCreateRoomModal.type === "nines" ? "nines" : "classic";
+
+    setCurrentTab(initialType);
+    setType(initialType);
+
+    setPassword("");
+    setBet("");
+    setBetError("");
+  }, [
+    toggleCreateRoomModal.toggle,
+    toggleCreateRoomModal.type,
+    toggleCreateRoomModal.visibility,
+  ]);
 
   useEffect(() => {
     if (toggleCreateRoomModal.toggle) {

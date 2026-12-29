@@ -1274,5 +1274,113 @@
         "noTrump": "No Trump"
       }
     }
+  },
+  "Community": {
+    "subscribe": "Notify me",
+    "close": "Close",
+    "dismiss": "Dismiss community notice",
+    "banner": {
+      "title": "Help us fill the table!",
+      "description": "JokerClash is new and our community is growing. Play with bots, invite your friends, or get notified when more real players are available."
+    },
+    "modal": {
+      "title": "Be part of our growing community",
+      "description": "We'll let you know when it's a good time to join a real game of Joker."
+    },
+    "form": {
+      "email": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "preferences": "What would you like to hear about?",
+      "playerAvailability": "Real player availability",
+      "communityEvents": "Community game nights",
+      "platformUpdates": "Major platform updates",
+      "consent": "I agree to receive the selected email notifications. I can unsubscribe at any time.",
+      "sending": "Sending...",
+      "note": "No spam. Just more opportunities to play."
+    },
+    "success": {
+      "title": "Request received",
+      "description": "If confirmation is needed, you will receive an email. If you have already confirmed, no further action is needed."
+    },
+    "browserState": {
+      "requested": "A subscription request was made in this browser. Check your inbox if confirmation is needed.",
+      "confirmed": "A subscription was confirmed in this browser.",
+      "anotherEmail": "Use another email"
+    },
+    "emptyLobby": {
+      "title": "The table is waiting for you",
+      "description": "There are no rooms matching your current filters. Create a room, invite your friends, or get notified when more players are available.",
+      "hint": "You can still create a room or adjust your filters."
+    },
+    "actions": {
+      "loading": "Please wait...",
+      "retry": "Try again",
+      "backHome": "Back to JokerClash",
+      "verify": {
+        "title": "Confirm your subscription",
+        "description": "Confirm that you want to receive your selected JokerClash community notifications.",
+        "button": "Confirm subscription",
+        "successTitle": "You're on the list!",
+        "successDescription": "Your subscription is confirmed. We'll let you know when there are more opportunities to play."
+      },
+      "unsubscribe": {
+        "title": "Unsubscribe from notifications",
+        "description": "You can stop receiving community emails at any time. Your JokerClash account and game progress will not be affected.",
+        "button": "Unsubscribe",
+        "successTitle": "You've been unsubscribed",
+        "successDescription": "You will no longer receive community notifications. You're always welcome to subscribe again."
+      }
+    },
+    "errors": {
+      "COMMUNITY_INVALID_EMAIL": "Please enter a valid email address.",
+      "COMMUNITY_CONSENT_REQUIRED": "Please agree to receive email notifications.",
+      "COMMUNITY_INVALID_PREFERENCES": "Please select at least one notification type.",
+      "COMMUNITY_INVALID_TOKEN": "This link is invalid. Please request a new subscription if necessary.",
+      "COMMUNITY_INVALID_OR_EXPIRED_TOKEN": "This confirmation link has expired or has already been used.",
+      "COMMUNITY_RATE_LIMITED": "Too many requests. Please try again later.",
+      "COMMUNITY_TEMPORARILY_UNAVAILABLE": "Something went wrong. Please try again later."
+    }
+  },
+  "RoomInvite": {
+    "title": "Invite friends to play",
+    "description": "Share your private JokerClash room.",
+    "privateRoom": "Private room",
+    "linkLabel": "Invitation link",
+    "share": "Share room",
+    "sharing": "Sharing...",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "close": "Close",
+    "shareTitle": "Join my JokerClash room",
+    "shareText": "Join my private room \"{roomName}\" in JokerClash!",
+    "footer": "Share this invitation with the people you want to play with.",
+    "feedback": {
+      "copied": "Invitation link copied.",
+      "shared": "Share action completed.",
+      "copyError": "Couldn't copy automatically. Please copy the selected link manually.",
+      "shareError": "Couldn't share the invitation. You can still copy the link."
+    }
+  },
+  "PrivateRoomPromo": {
+    "eyebrow": "Play with friends",
+    "title": "Your friends. Your table. Your rules.",
+    "description": "Bring your friends together for a game of Joker. Create a private room, share an invitation and enjoy playing without strangers or bots.",
+    "features": {
+      "private": {
+        "title": "Private rooms",
+        "description": "Access by invitation or room password."
+      },
+      "invite": {
+        "title": "Easy invitations",
+        "description": "Share a single link with your friends."
+      },
+      "friends": {
+        "title": "No bots",
+        "description": "Just you and your friends at the table."
+      }
+    },
+    "button": "Create a private room",
+    "guestHint": "Create a free account to host your own room.",
+    "memberHint": "Choose your game settings and invite your friends."
   }
 }

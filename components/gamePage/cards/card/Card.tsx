@@ -18,6 +18,7 @@ import useGuestModalStore from "@/store/gamePage/guestModalStore";
 import { useLocale, useTranslations } from "next-intl";
 import api from "@/utils/axios";
 import { buildJoinRoomUserPayload } from "@/utils/roomJoin";
+import InviteModal from "./InviteModal";
 
 interface CardProps {
   room: Room | null;
@@ -27,7 +28,7 @@ const Card: React.FC<CardProps> = ({ room }) => {
   const t = useTranslations("GamePage.cards.card");
 
   const socket = useSocket();
-  const { user, usersOnline } = useUserStore();
+  const { user } = useUserStore();
   const { setTogglePasswordPrompt } = useRoomStore();
   const { jCoins, toggleGetMoreModal } = useJCoinsStore();
   const { setMsg } = useFlashMsgStore();
@@ -40,6 +41,14 @@ const Card: React.FC<CardProps> = ({ room }) => {
 
   const [isWarningVisible, setIsWarningVisible] = useState(false);
   const [isGeneratingInvite, setIsGeneratingInvite] = useState(false);
+
+  const [invite, setInvite] = useState<{
+    roomId: string;
+    url: string;
+  } | null>(null);
+
+  const inviteRequestRef = useRef(false);
+
   const { openGuestModal } = useGuestModalStore();
 
   const isPrivateCreatorLeaveWarning = Boolean(
@@ -218,37 +227,74 @@ const Card: React.FC<CardProps> = ({ room }) => {
   };
 
   const handleCreateInvite = async () => {
-    if (!room || !user || room.creatorId !== user._id) return;
+    if (
+      !room ||
+      !user ||
+      room.creatorId !== user._id ||
+      room.status !== "private" ||
+      room.isActive ||
+      roomUser?.status !== "active" ||
+      inviteRequestRef.current
+    ) {
+      return;
+    }
 
+    inviteRequestRef.current = true;
     setIsGeneratingInvite(true);
 
     try {
-      const { data } = await api.post("/room-invites", { roomId: room.id });
-      const inviteUrl = data?.invite?.inviteUrl as string | undefined;
+      const { data } = await api.post("/room-invites", {
+        roomId: room.id,
+      });
 
-      if (!inviteUrl) {
+      const inviteUrl = data?.invite?.inviteUrl;
+
+      if (typeof inviteUrl !== "string" || !inviteUrl) {
         throw new Error(t("invite.createError"));
       }
 
-      await navigator.clipboard.writeText(inviteUrl);
-      setMsg(t("invite.copySuccess"), "success");
+      const parsedUrl = new URL(inviteUrl);
+
+      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+        throw new Error(t("invite.createError"));
+      }
+
+      setInvite({
+        roomId: room.id,
+        url: inviteUrl,
+      });
     } catch (error: unknown) {
       const message =
         typeof error === "object" &&
         error !== null &&
         "response" in error &&
         typeof (
-          error as { response?: { data?: { error?: { message?: string } } } }
+          error as {
+            response?: {
+              data?: {
+                error?: {
+                  message?: string;
+                };
+              };
+            };
+          }
         ).response?.data?.error?.message === "string"
           ? (
               error as {
-                response?: { data?: { error?: { message?: string } } };
+                response?: {
+                  data?: {
+                    error?: {
+                      message?: string;
+                    };
+                  };
+                };
               }
             ).response?.data?.error?.message
           : t("invite.createError");
 
       setMsg(message || t("invite.createError"), "error");
     } finally {
+      inviteRequestRef.current = false;
       setIsGeneratingInvite(false);
     }
   };
@@ -278,6 +324,26 @@ const Card: React.FC<CardProps> = ({ room }) => {
     };
   }, [socket, setMsg]);
 
+  useEffect(() => {
+    if (
+      !room ||
+      !user ||
+      room.isActive ||
+      room.status !== "private" ||
+      room.creatorId !== user._id ||
+      roomUser?.status !== "active"
+    ) {
+      setInvite(null);
+    }
+  }, [
+    room?.id,
+    room?.isActive,
+    room?.status,
+    room?.creatorId,
+    user?._id,
+    roomUser?.status,
+  ]);
+
   return (
     <div
       className={
@@ -301,6 +367,22 @@ const Card: React.FC<CardProps> = ({ room }) => {
         clickedRoomId={clickedRoomIdRef.current}
         user={user}
       />
+
+      {invite &&
+        room &&
+        user &&
+        invite.roomId === room.id &&
+        room.status === "private" &&
+        room.creatorId === user._id &&
+        roomUser?.status === "active" &&
+        !room.isActive && (
+          <InviteModal
+            roomName={room.name}
+            inviteUrl={invite.url}
+            onClose={() => setInvite(null)}
+          />
+        )}
+
       {isWarningVisible && (
         <LeaveWarning
           onConfirm={onConfirmWarning}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Card from "./card/Card";
 import styles from "./Cards.module.scss";
 import useSocket from "@/hooks/useSocket";
@@ -9,6 +9,7 @@ import useFilterStore from "@/store/gamePage/filterStore";
 import { Room } from "@/utils/interfaces";
 import { useTranslations } from "next-intl";
 import GuestModal from "@/components/gamePage/GuestModal";
+import EmptyLobby from "@/components/community/EmptyLobby";
 
 interface GetRoomsPayload {
   rooms: Room[];
@@ -16,10 +17,12 @@ interface GetRoomsPayload {
 }
 
 const Cards = () => {
-  const t = useTranslations("GamePage.cards");
+  const t = useTranslations("Community");
 
   const { rooms, setRooms } = useRoomStore();
   const { checkedFilters } = useFilterStore();
+
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const socket = useSocket();
 
@@ -31,21 +34,22 @@ const Cards = () => {
       socket.emit("getRooms", latestFilters);
     };
 
-    socket.emit("getRooms");
-
-    socket.on("getRooms", (data: Room[] | GetRoomsPayload) => {
+    const handleRooms = (data: Room[] | GetRoomsPayload) => {
       if (Array.isArray(data)) {
         setRooms(data, data.length);
-        return;
+      } else {
+        setRooms(data.rooms, data.totalRoomsCount);
       }
 
-      setRooms(data.rooms, data.totalRoomsCount);
-    });
+      setHasLoaded(true);
+    };
+
+    socket.on("getRooms", handleRooms);
 
     socket.io.on("reconnect", requestRooms);
 
     return () => {
-      socket.off("getRooms");
+      socket.off("getRooms", handleRooms);
       socket.io.off("reconnect", requestRooms);
     };
   }, [socket, setRooms]);
@@ -55,16 +59,21 @@ const Cards = () => {
     socket.emit("getRooms", checkedFilters);
   }, [socket, checkedFilters]);
 
+  const validRooms = (rooms || []).filter((room) => room && room.id);
+
   return (
     <>
       <GuestModal />
+
       <div className={styles.room_cards}>
-        {rooms?.length > 0 ? (
-          rooms
-            .filter((room) => room && room.id)
-            .map((room) => <Card key={room.id} room={room} />)
+        {validRooms.length > 0 ? (
+          validRooms.map((room) => <Card key={room.id} room={room} />)
+        ) : hasLoaded ? (
+          <EmptyLobby />
         ) : (
-          <p className={styles.empty_message}>{t("msg")}</p>
+          <p className={styles.empty_message} role="status">
+            {t("actions.loading")}
+          </p>
         )}
       </div>
     </>

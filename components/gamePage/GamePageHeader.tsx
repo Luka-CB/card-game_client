@@ -12,12 +12,18 @@ import useUserStore from "@/store/user/userStore";
 import useGuestModalStore from "@/store/gamePage/guestModalStore";
 import GuestModal from "./GuestModal";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { useEffect, useRef } from "react";
 
 interface propsIFace {
   type: "classic" | "nines" | "betting";
+  createPrivateOnLoad?: boolean;
 }
 
-const GamePageHeader: React.FC<propsIFace> = ({ type }) => {
+const GamePageHeader: React.FC<propsIFace> = ({
+  type,
+  createPrivateOnLoad = false,
+}) => {
   const t = useTranslations("GamePage.header");
 
   const { setToggleCreateRoom } = useCreateRoomStore();
@@ -26,6 +32,30 @@ const GamePageHeader: React.FC<propsIFace> = ({ type }) => {
   const { usersOnline } = useUserStore();
   const { user } = useUserStore();
   const { openGuestModal } = useGuestModalStore();
+
+  const router = useRouter();
+  const handledPrivateRequest = useRef(false);
+
+  useEffect(() => {
+    if (!createPrivateOnLoad) {
+      handledPrivateRequest.current = false;
+      return;
+    }
+
+    if (!user || handledPrivateRequest.current) {
+      return;
+    }
+
+    handledPrivateRequest.current = true;
+
+    if (user.isGuest) {
+      openGuestModal();
+    } else {
+      setToggleCreateRoom(true, "classic", "private");
+    }
+
+    router.replace("/rooms", { scroll: false });
+  }, [createPrivateOnLoad, user, openGuestModal, setToggleCreateRoom, router]);
 
   const hasActiveFilters =
     checkedFilters.classic ||
