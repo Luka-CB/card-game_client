@@ -120,6 +120,15 @@ export default function CommunityAction({ action }: CommunityActionProps) {
           </>
         )}
 
+        {status === "ready" && /Android/i.test(navigator.userAgent) && (
+          <a
+            className={styles.secondary_button}
+            href={`jokernative://community-${action}?token=${encodeURIComponent(token)}`}
+          >
+            {t("actions.openApp")}
+          </a>
+        )}
+
         {status === "success" && (
           <p>{t(`actions.${action}.successDescription`)}</p>
         )}

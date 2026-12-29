@@ -1329,7 +1329,8 @@
         "button": "Unsubscribe",
         "successTitle": "You've been unsubscribed",
         "successDescription": "You will no longer receive community notifications. You're always welcome to subscribe again."
-      }
+      },
+      "openApp": "Open in JokerClash app"
     },
     "errors": {
       "COMMUNITY_INVALID_EMAIL": "Please enter a valid email address.",
