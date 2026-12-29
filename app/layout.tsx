@@ -7,6 +7,7 @@ const roboto = Roboto({
   subsets: ["latin"],
   weight: ["100", "300", "400", "500", "700", "900"],
   display: "swap",
+  variable: "--font-roboto",
 });
 
 const locales = ["en", "ka", "ru"] as const;
@@ -65,7 +66,9 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={roboto.className}>{children}</body>
+      <body className={`${roboto.className} ${roboto.variable}`}>
+        {children}
+      </body>
     </html>
   );
 }
