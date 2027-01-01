@@ -1,43 +1,82 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Card from "./card/Card";
 import styles from "./Cards.module.scss";
 import useSocket from "@/hooks/useSocket";
 import useRoomStore from "@/store/gamePage/roomStore";
+import useFilterStore from "@/store/gamePage/filterStore";
+import { Room } from "@/utils/interfaces";
+import { useTranslations } from "next-intl";
+import GuestModal from "@/components/gamePage/GuestModal";
+import EmptyLobby from "@/components/community/EmptyLobby";
+
+interface GetRoomsPayload {
+  rooms: Room[];
+  totalRoomsCount: number;
+}
 
 const Cards = () => {
+  const t = useTranslations("Community");
+
   const { rooms, setRooms } = useRoomStore();
+  const { checkedFilters } = useFilterStore();
+
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const socket = useSocket();
 
   useEffect(() => {
-    if (!socket) {
-      console.log("No socket");
-      return;
-    }
+    if (!socket) return;
 
-    socket.emit("getRooms");
+    const requestRooms = () => {
+      const latestFilters = useFilterStore.getState().checkedFilters;
+      socket.emit("getRooms", latestFilters);
+    };
 
-    socket.on("getRooms", (data) => {
-      setRooms(data);
-    });
+    const handleRooms = (data: Room[] | GetRoomsPayload) => {
+      if (Array.isArray(data)) {
+        setRooms(data, data.length);
+      } else {
+        setRooms(data.rooms, data.totalRoomsCount);
+      }
+
+      setHasLoaded(true);
+    };
+
+    socket.on("getRooms", handleRooms);
+
+    socket.io.on("reconnect", requestRooms);
 
     return () => {
-      socket.off("getRooms");
+      socket.off("getRooms", handleRooms);
+      socket.io.off("reconnect", requestRooms);
     };
-  }, [socket]);
+  }, [socket, setRooms]);
+
+  useEffect(() => {
+    if (!socket) return;
+    socket.emit("getRooms", checkedFilters);
+  }, [socket, checkedFilters]);
+
+  const validRooms = (rooms || []).filter((room) => room && room.id);
 
   return (
-    <div className={styles.room_cards}>
-      {rooms?.length > 0 ? (
-        rooms
-          .filter((room) => room && room.id) // Filter out invalid rooms
-          .map((room) => <Card key={room.id} room={room} />) // Use room.id as the key
-      ) : (
-        <p className={styles.empty_message}>No rooms available. Create one!</p>
-      )}
-    </div>
+    <>
+      <GuestModal />
+
+      <div className={styles.room_cards}>
+        {validRooms.length > 0 ? (
+          validRooms.map((room) => <Card key={room.id} room={room} />)
+        ) : hasLoaded ? (
+          <EmptyLobby />
+        ) : (
+          <p className={styles.empty_message} role="status">
+            {t("actions.loading")}
+          </p>
+        )}
+      </div>
+    </>
   );
 };
 

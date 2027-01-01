@@ -2,23 +2,32 @@
 
 import { create } from "zustand";
 
+type RoomType = "betting" | "classic" | "nines";
+type RoomVisibility = "public" | "private";
+
 interface CreateRoomStore {
   toggleCreateRoomModal: {
     toggle: boolean;
-    type: "betting" | "classic" | "nines" | null;
+    type: RoomType | null;
+    visibility: RoomVisibility;
   };
+
   setToggleCreateRoom: (
     toggle: boolean,
-    type: "betting" | "classic" | "nines" | null
+    type: RoomType | null,
+    visibility?: RoomVisibility,
   ) => void;
 }
 
 const useCreateRoomStore = create<CreateRoomStore>((set) => ({
-  toggleCreateRoomModal: { toggle: false, type: null },
-  setToggleCreateRoom: (
-    toggle: boolean,
-    type: "betting" | "classic" | "nines" | null
-  ) => set({ toggleCreateRoomModal: { toggle, type } }),
+  toggleCreateRoomModal: {
+    toggle: false,
+    type: null,
+    visibility: "public",
+  },
+
+  setToggleCreateRoom: (toggle, type, visibility = "public") =>
+    set({ toggleCreateRoomModal: { toggle, type, visibility } }),
 }));
 
 export default useCreateRoomStore;
